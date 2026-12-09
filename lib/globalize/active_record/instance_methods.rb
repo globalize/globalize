@@ -3,6 +3,7 @@ module Globalize
     module InstanceMethods
       # Default for the attribute readers, which run on every attribute read (not only translated ones).
       NO_OPTIONS = {}.freeze
+      private_constant :NO_OPTIONS
 
       delegate :translated_locales, :to => :translations
 
