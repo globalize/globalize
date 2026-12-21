@@ -10,7 +10,7 @@ jobs:
     strategy:
       matrix:
         gemfile: [ '8.1.0', '8.0.0' ]
-        ruby: [ '4.0', '3.4', '3.3', '3.2' ]
+        ruby: [ '4.0', '3.4' ]
       fail-fast: false
     runs-on: ubuntu-latest
     name: ${{ matrix.ruby }} rails-${{ matrix.gemfile }}

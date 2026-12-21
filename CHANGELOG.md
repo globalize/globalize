@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* Remove support for Rails versions lower than 8.0 and Ruby versions lower than 3.2 [#849](https://github.com/globalize/globalize/pull/849) by [Jonas S](https://github.com/rocket-turtle)
+* Remove support for Rails versions lower than 8.0 and Ruby versions lower than 3.4 [#849](https://github.com/globalize/globalize/pull/849) by [Jonas S](https://github.com/rocket-turtle)
 
 ## 7.2.0 (2026-12-21)
 

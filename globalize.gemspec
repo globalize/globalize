@@ -15,7 +15,7 @@ Gem::Specification.new do |s|
   s.files        = Dir['{lib/**/*,[A-Z]*}']
   s.platform     = Gem::Platform::RUBY
   s.require_path = 'lib'
-  s.required_ruby_version = '>= 3.2'
+  s.required_ruby_version = '>= 3.4'
 
   s.add_dependency 'activesupport', '>= 8.0', '< 8.2'
   s.add_dependency 'activerecord', '>= 8.0', '< 8.2'
