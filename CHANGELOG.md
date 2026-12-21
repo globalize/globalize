@@ -3,6 +3,10 @@
 ## Unreleased
 
 * Remove support for Rails versions lower than 8.0 and Ruby versions lower than 3.2 [#849](https://github.com/globalize/globalize/pull/849) by [Jonas S](https://github.com/rocket-turtle)
+
+## 7.2.0 (2026-12-21)
+
+* Don't allocate option hashes on every attribute read of a translated model [#861](https://github.com/globalize/globalize/pull/861) by [Filipe Goncalves](https://github.com/basex)
 * Fix `NameError: undefined local variable or method 'globalize_serialized_attributes'` when a gem loaded before Globalize (such as `audited`) serializes an attribute from its own `ActiveSupport.on_load(:active_record)` hook [#843](https://github.com/globalize/globalize/pull/843) by [Jatin Rajput](https://github.com/jatin-rajput829)
 * Don't load `ActiveRecord::Base` on `require "globalize"` (regression from #843). Rails applied `config.filter_parameters` and other settings before the app's initializers ran, so e.g. `filter_attributes` stayed empty [#851](https://github.com/globalize/globalize/issues/851) by [Jonas S](https://github.com/rocket-turtle)
 * Fix `drop_translation_table!` with `migrate_data: true` failing for models with more than one translated attribute [#834](https://github.com/globalize/globalize/pull/834), [#854](https://github.com/globalize/globalize/pull/854) by [Jan Klimke](https://github.com/jklimke)
@@ -13,6 +17,8 @@
 * Warn when `encrypts` is used on a translated attribute, which doesn't encrypt its translations [#856](https://github.com/globalize/globalize/pull/856) by [Philip Arndt](https://github.com/parndt)
 * Keep JSON and other typed values intact when `create_translation_table!` or `drop_translation_table!` moves data with `migrate_data: true` [#795](https://github.com/globalize/globalize/issues/795) by [Philip Arndt](https://github.com/parndt)
 * Use the types declared with `attribute` for translated attributes, whether declared before or after `translates` [#611](https://github.com/globalize/globalize/issues/611), [#841](https://github.com/globalize/globalize/pull/841) by [Ryan Brown](https://github.com/rb1193)
+* Write the foreign key of translations for models with a composite primary key, and validate their uniqueness against other records [#859](https://github.com/globalize/globalize/pull/859) by [Philip Arndt](https://github.com/parndt)
+* Support models with `query_constraints` through a composite `foreign_key`, and explain the error when one is missing. On Rails 7.1, a translated model whose `query_constraints` need a composite foreign key now raises when it's defined, because Rails 7.1 can't build those translations [#812](https://github.com/globalize/globalize/issues/812) by [Philip Arndt](https://github.com/parndt)
 
 ## 7.1.3 (2026-05-25)
 

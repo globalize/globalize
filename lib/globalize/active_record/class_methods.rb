@@ -28,8 +28,12 @@ module Globalize
         )
       end
 
+      def query_constraints(*)
+        super.tap { validate_translations_foreign_key(translation_options[:foreign_key]) }
+      end
+
       def translated?(name)
-        translated_attribute_names.include?(name.to_sym)
+        name.respond_to?(:to_sym) && translated_attribute_names.include?(name.to_sym)
       end
 
       def required_attributes
