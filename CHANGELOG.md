@@ -1,6 +1,6 @@
 # Globalize Changelog
 
-## Unreleased
+## 8.0.0 (2026-12-21)
 
 * Remove support for Rails versions lower than 8.0 and Ruby versions lower than 3.4 [#849](https://github.com/globalize/globalize/pull/849) by [Jonas S](https://github.com/rocket-turtle) and [Philip Arndt](https://github.com/parndt)
 * Remove `Globalize.rails_7?`, `Globalize.rails_7_1?`, `Globalize.rails_7_2?` and the `Globalize::ACTIVE_RECORD_7`, `ACTIVE_RECORD_71` and `ACTIVE_RECORD_72` constants, which only compared Rails versions that are no longer supported [#849](https://github.com/globalize/globalize/pull/849) by [Jonas S](https://github.com/rocket-turtle) and [Philip Arndt](https://github.com/parndt)
