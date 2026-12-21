@@ -59,17 +59,8 @@ module Globalize
       end
 
       def validate_translations_foreign_key(foreign_key)
-        query_constraints = respond_to?(:has_query_constraints?) && has_query_constraints? ? query_constraints_list : []
+        query_constraints = has_query_constraints? ? query_constraints_list : []
         mismatched = query_constraints.any? && Array(foreign_key).size != query_constraints.size
-
-        if (foreign_key.is_a?(Array) || mismatched) && !Globalize.rails_7_2?
-          reason = if mismatched
-            "has query constraints (#{query_constraints.join(", ")}), so its translations need a composite foreign key"
-          else
-            "translates through a composite foreign key"
-          end
-          raise ArgumentError, "#{name} #{reason}, which needs Rails 7.2 or later."
-        end
         return unless mismatched
 
         example = query_constraints.map { |column| column == "id" ? class_name.foreign_key : column }
@@ -94,21 +85,7 @@ module Globalize
         serializer = self.globalize_serialized_attributes[attr_name]
         return unless serializer
 
-        if Globalize.rails_7_1?
-          if serializer.is_a?(Array)
-            # this is only needed for ACTIVE_RECORD_71. Rails 7.2 will only accept KW arguments
-            translation_class.send :serialize, attr_name, serializer[0], **serializer[1]
-          else
-            translation_class.send :serialize, attr_name, **serializer
-          end
-        else
-          if defined?(::ActiveRecord::Coders::YAMLColumn) &&
-            serializer.is_a?(::ActiveRecord::Coders::YAMLColumn)
-            serializer = serializer.object_class
-          end
-
-          translation_class.send :serialize, attr_name, serializer
-        end
+        translation_class.send :serialize, attr_name, **serializer
       end
 
       def enable_attribute_type(attr_name)

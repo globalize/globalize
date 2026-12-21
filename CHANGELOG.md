@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* Remove support for Rails versions lower than 8.0 and Ruby versions lower than 3.4 [#849](https://github.com/globalize/globalize/pull/849) by [Jonas S](https://github.com/rocket-turtle) and [Philip Arndt](https://github.com/parndt)
+* Remove `Globalize.rails_7?`, `Globalize.rails_7_1?`, `Globalize.rails_7_2?` and the `Globalize::ACTIVE_RECORD_7`, `ACTIVE_RECORD_71` and `ACTIVE_RECORD_72` constants, which only compared Rails versions that are no longer supported [#849](https://github.com/globalize/globalize/pull/849) by [Jonas S](https://github.com/rocket-turtle) and [Philip Arndt](https://github.com/parndt)
+
+## 7.2.0 (2026-12-21)
+
 * Don't allocate option hashes on every attribute read of a translated model [#861](https://github.com/globalize/globalize/pull/861) by [Filipe Goncalves](https://github.com/basex)
 * Fix `NameError: undefined local variable or method 'globalize_serialized_attributes'` when a gem loaded before Globalize (such as `audited`) serializes an attribute from its own `ActiveSupport.on_load(:active_record)` hook [#843](https://github.com/globalize/globalize/pull/843) by [Jatin Rajput](https://github.com/jatin-rajput829)
 * Don't load `ActiveRecord::Base` on `require "globalize"` (regression from #843). Rails applied `config.filter_parameters` and other settings before the app's initializers ran, so e.g. `filter_attributes` stayed empty [#851](https://github.com/globalize/globalize/issues/851) by [Jonas S](https://github.com/rocket-turtle)

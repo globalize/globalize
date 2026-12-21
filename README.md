@@ -28,12 +28,15 @@ Pull Requests are very welcome, even if you get a delayed response, especially f
 
 ## Requirements
 
-* ActiveRecord >= 7.0 (see below for installation with older ActiveRecord)
+* Ruby >= 3.4
+* ActiveRecord >= 8.0
 * I18n
+
+See below for installation with older ActiveRecord or Ruby.
 
 ## Installation
 
-To install the ActiveRecord 7.x and 8.x compatible version of Globalize with its default setup, just use:
+To install the ActiveRecord 8.x compatible version of Globalize with its default setup, just use:
 
 ```ruby
 gem install globalize
@@ -42,7 +45,7 @@ gem install globalize
 When using Bundler, put this in your Gemfile:
 
 ```ruby
-gem "globalize", "~> 7.0"
+gem "globalize", "~> 8.0"
 ```
 
 Please help us by letting us know what works, and what doesn't, when using pre-release code. To use a pre-release, put this in your Gemfile:
@@ -51,8 +54,13 @@ Please help us by letting us know what works, and what doesn't, when using pre-r
 gem "globalize", git: "https://github.com/globalize/globalize", branch: "main"
 ```
 
-## Older ActiveRecord
-* Use Version 6.3 or lower
+## Older ActiveRecord or Ruby
+
+ActiveRecord 7.0 to 7.2, or Ruby older than 3.4:
+
+```ruby
+gem "globalize", "~> 7.2"
+```
 
 ActiveRecord 4.2 to 6.1:
 
@@ -268,7 +276,7 @@ encrypt the existing rows, as described in the
 
 A model with `query_constraints` needs a foreign key column on its translations
 for each of those columns, given in the same order, because Rails joins its
-associations on all of them. This needs Rails 7.2 or later.
+associations on all of them.
 `create_translation_table!` only creates a single foreign key, so create the
 table yourself:
 
