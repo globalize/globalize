@@ -28,8 +28,11 @@ Pull Requests are very welcome, even if you get a delayed response, especially f
 
 ## Requirements
 
-* ActiveRecord >= 8.0 (see below for installation with older ActiveRecord)
+* Ruby >= 3.4
+* ActiveRecord >= 8.0
 * I18n
+
+See below for installation with older ActiveRecord or Ruby.
 
 ## Installation
 
@@ -51,9 +54,9 @@ Please help us by letting us know what works, and what doesn't, when using pre-r
 gem "globalize", git: "https://github.com/globalize/globalize", branch: "main"
 ```
 
-## Older ActiveRecord
+## Older ActiveRecord or Ruby
 
-ActiveRecord 7.0 to 7.2:
+ActiveRecord 7.0 to 7.2, or Ruby older than 3.4:
 
 ```ruby
 gem "globalize", "~> 7.2"

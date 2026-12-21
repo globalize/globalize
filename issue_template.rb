@@ -1,13 +1,10 @@
 # Activate the gem you are reporting the issue against.
-gem 'activerecord', '8.1.3'
+gem 'activerecord', '~> 8.1'
 gem 'globalize', '~> 8.0'
 require 'active_record'
 require 'globalize'
 require 'minitest/autorun'
 require 'logger'
-
-# Ensure backward compatibility with Minitest 4
-Minitest::Test = Minitest::Unit::TestCase unless defined?(Minitest::Test)
 
 # This connection will do for database-independent bug reports.
 ActiveRecord::Base.establish_connection(adapter: 'sqlite3', database: ':memory:')
