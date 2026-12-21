@@ -1,6 +1,6 @@
 # Globalize Changelog
 
-## Unreleased
+## 7.2.0 (2026-12-21)
 
 * Don't allocate option hashes on every attribute read of a translated model [#861](https://github.com/globalize/globalize/pull/861) by [Filipe Goncalves](https://github.com/basex)
 * Fix `NameError: undefined local variable or method 'globalize_serialized_attributes'` when a gem loaded before Globalize (such as `audited`) serializes an attribute from its own `ActiveSupport.on_load(:active_record)` hook [#843](https://github.com/globalize/globalize/pull/843) by [Jatin Rajput](https://github.com/jatin-rajput829)
