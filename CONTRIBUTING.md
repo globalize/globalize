@@ -48,3 +48,10 @@ When you submit the pull request, GitHub Actions will run the [test suite](https
 
 - `bundle install`
 - `bundle exec rake`
+
+## GitHub Actions workflows
+
+The actions the workflows use are recorded with their commits in `.github/workflows/actions.lock`. After you add a workflow or change a `uses:` line, regenerate it with the [actions-lock extension](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies) of the GitHub CLI and commit it with your change:
+
+- `gh extension install github/gh-actions-lock` (once)
+- `gh actions-lock`
