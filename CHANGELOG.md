@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* **Breaking with fallbacks:** `order`, `reorder` and `pluck` on a translated column no longer join the translations table under its own name, so SQL that refers to it, such as `where("post_translations.title LIKE 'H%'")`, raises an error. Join it with `with_translations(Globalize.fallbacks)`, which matches any of those translations. These queries are also no longer `DISTINCT`, so joining another association can return a record more than once, as it does without translations; and as they compare every fallback locale's translation, a database can't use an index on the column to order or group them by [Philip Arndt](https://github.com/parndt)
+* Return each record once from `order`, `reorder` and `pluck` on a translated column when a record has translations in more than one fallback locale, and order by the translation each record shows [#797](https://github.com/globalize/globalize/issues/797) by [Philip Arndt](https://github.com/parndt)
+* Count relations ordered by a translated column, and don't change the relation that `order` is called on by [Philip Arndt](https://github.com/parndt)
 * Only package `lib`, `CHANGELOG.md`, `LICENSE` and `README.md` in the gem, and add bug tracker, changelog and source code links to its metadata [#863](https://github.com/globalize/globalize/pull/863) by [Jonas S](https://github.com/rocket-turtle)
 
 ## 8.0.0 (2026-12-21)

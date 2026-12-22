@@ -53,6 +53,14 @@ class CompositeForeignKeyTest < Minitest::Spec
     assert category.valid?
   end
 
+  it 'orders by a translation joined through every foreign key column' do
+    StoreCategory.create!(store_id: 7, name: 'Shoes')
+    StoreCategory.create!(store_id: 8, name: 'Hats')
+
+    assert_equal %w(Hats Shoes), StoreCategory.order(:name).map(&:name)
+    assert_equal %w(Hats Shoes), StoreCategory.order(:name).pluck(:name)
+  end
+
   it 'destroys the translations with the record' do
     StoreCategory.create!(store_id: 7, name: 'Shoes').destroy!
 
