@@ -8,7 +8,6 @@ Gemfile*.lock
 .rvmrc
 *.sw*
 *.gem
-.rbx
 .ruby-version
 .ruby-gemset
 test/globalize_test.log

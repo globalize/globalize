@@ -1,5 +1,9 @@
 # Globalize Changelog
 
+## Unreleased
+
+* Only package `lib`, `CHANGELOG.md`, `LICENSE` and `README.md` in the gem, and add bug tracker, changelog and source code links to its metadata [#863](https://github.com/globalize/globalize/pull/863) by [Jonas S](https://github.com/rocket-turtle)
+
 ## 8.0.0 (2026-12-21)
 
 * Remove support for Rails versions lower than 8.0 and Ruby versions lower than 3.4 [#849](https://github.com/globalize/globalize/pull/849) by [Jonas S](https://github.com/rocket-turtle) and [Philip Arndt](https://github.com/parndt)
