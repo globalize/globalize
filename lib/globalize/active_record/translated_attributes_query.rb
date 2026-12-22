@@ -192,9 +192,20 @@ module Globalize
       end
 
       # Whether translated columns are read from the translations the query has
-      # joined, such as to filter on them.
+      # joined. Joining every fallback locale, as filtering on a translated
+      # column does, gives a record a row for each of its translations. Reading
+      # the value the record shows instead makes those rows the same, and the
+      # query is distinct, so the record is returned once.
       def reads_joined_translations?
-        joins_values.include?(:translations)
+        joins_values.include?(:translations) && !(Globalize.fallbacks.many? && translations_joined_in_fallbacks?)
+      end
+
+      def translations_joined_in_fallbacks?
+        locales = Globalize.fallbacks.to_set(&:to_s)
+        where_clause.send(:predicates).any? do |predicate|
+          predicate.is_a?(Arel::Nodes::HomogeneousIn) && predicate.equality? &&
+            predicate.attribute == translation_class.arel_table[:locale] && predicate.values.to_set(&:to_s) == locales
+        end
       end
 
       def arel_translated_order_node(column, direction)

@@ -134,6 +134,43 @@ class OrderTest < Minitest::Spec
       assert_equal [@first_product], Product.order(:name).where(name: 'first').to_a
     end
 
+    it "returns each record once when filtered by a condition several of its translations match" do
+      with_locale(:it) { @first_product.update!(name: 'zzz') }
+      names = %w(first zzz secondo)
+
+      assert_equal [@first_product, @second_product], Product.where(name: names).order(:name).to_a
+      assert_equal [@second_product, @first_product], Product.where(name: names).order(name: :desc).to_a
+      assert_equal [@first_product, @second_product], Product.order(:name).where(name: names).to_a
+      assert_equal [@first_product, @second_product], Product.where.not(name: 'other').order(:name).to_a
+      assert_equal [@first_product, @second_product], Product.where(name: names).reorder(:name).to_a
+      assert_equal [@first_product, @second_product], Product.all.with_translations_in_fallbacks.order(:name).to_a
+      assert_equal @second_product, Product.where(name: names).order(:name).last
+      assert_equal [@second_product], Product.where(name: names).order(:name).offset(1).limit(1).to_a
+      assert_equal 2, Product.where(name: names).order(:name).count
+    end
+
+    it "orders and plucks the translation each record shows when filtered by another" do
+      with_locale(:it) { @first_product.update!(name: 'zzz') }
+
+      assert_equal %w(first), Product.where(name: 'zzz').order(:name).map(&:name)
+      assert_equal %w(first), Product.where(name: 'zzz').pluck(:name)
+      assert_equal %w(first secondo), Product.where(name: %w(first zzz secondo)).order(:name).pluck(:name)
+    end
+
+    it "returns each record once when every fallback locale is joined in any order" do
+      with_locale(:it) { @first_product.update!(name: 'zzz') }
+
+      assert_equal [@first_product, @second_product], Product.with_translations(:en, :it).order(:name).to_a
+      assert_equal [@first_product, @second_product], Product.with_translations(:it, :en).order(:name).to_a
+    end
+
+    it "orders by the translations joined with with_translations" do
+      with_locale(:it) { @first_product.update!(name: 'zzz') }
+
+      assert_equal [@second_product, @first_product], Product.with_translations(:it).order(:name).to_a
+      assert_equal %w(secondo zzz), Product.with_translations(:it).order(:name).pluck(:name)
+    end
+
     it "plucks each record's translation once" do
       with_locale(:it) { @first_product.update!(name: 'primo') }
 

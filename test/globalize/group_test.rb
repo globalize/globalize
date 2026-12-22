@@ -145,8 +145,23 @@ class GroupTest < Minitest::Spec
       assert_equal({}, Product.group(:name).having(name: 'first').having('COUNT(*) > 1').count)
     end
 
-    it "groups a query that also filters on a translated column by the joined translation" do
+    it "groups a query that also filters on a translated column by the translation each record shows" do
       assert_equal({ 'first' => 1 }, Product.where(name: 'first').group(:name).count)
+      assert_equal({ 'first' => 1 }, Product.where(name: 'primo').group(:name).count)
+    end
+
+    it "counts and selects each record once when filtered by a condition several of its translations match" do
+      filtered = Product.where(name: %w(first primo secondo))
+
+      assert_equal({ 'first' => 1, 'secondo' => 1 }, filtered.group(:name).count)
+      assert_equal({ 'first' => 1, 'secondo' => 1 }, filtered.group(:name).order(:name).count)
+      assert_equal({ 'first' => 1 }, filtered.group(:name).having(name: 'first').count)
+      assert_equal %w(first secondo), filtered.select(:name).map(&:name).sort
+      assert_equal %w(first secondo), filtered.select(:name).order(:name).map(&:name)
+    end
+
+    it "groups by the translations joined with with_translations" do
+      assert_equal({ 'primo' => 1, 'secondo' => 1 }, Product.with_translations(:it).group(:name).count)
     end
 
     it "doesn't change the relation it groups or selects from" do
