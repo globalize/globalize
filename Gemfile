@@ -4,13 +4,13 @@ gemspec
 
 # Database Configuration
 if !ENV['CI'] || ENV['DB'] == 'sqlite3'
-  gem 'sqlite3', platforms: [:ruby, :rbx]
+  gem 'sqlite3'
 end
 
 # have a look at test/support/database.yml which environment variables can be set
 if !ENV['CI'] || ENV['DB'] == 'mysql'
   group :mysql do
-    gem 'mysql2', platforms: [:ruby, :rbx]
+    gem 'mysql2'
   end
 end
 
@@ -23,6 +23,6 @@ end
 
 if !ENV['CI'] || %w(postgres postgresql).include?(ENV['DB'])
   group :postgres, :postgresql do
-    gem 'pg', platforms: [:ruby, :rbx]
+    gem 'pg'
   end
 end

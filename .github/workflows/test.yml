@@ -41,7 +41,6 @@ jobs:
       BUNDLE_JOBS: 4
       BUNDLE_PATH: vendor/bundle
       CI: true
-      COVERALLS: true
       MYSQL_PASSWORD: root
       PGHOST: localhost
       PGPASSWORD: postgres
