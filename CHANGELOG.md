@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* Only package `lib`, `CHANGELOG.md`, `LICENSE` and `README.md` in the gem, add bug tracker, changelog and source code links to the gem metadata, and drop the unused `pry`, `benchmark` and `rdoc` development dependencies by [Jonas S](https://github.com/rocket-turtle)
+* Only package `lib`, `CHANGELOG.md`, `LICENSE` and `README.md` in the gem, and add bug tracker, changelog and source code links to its metadata [#863](https://github.com/globalize/globalize/pull/863) by [Jonas S](https://github.com/rocket-turtle)
 
 ## 8.0.0 (2026-12-21)
 

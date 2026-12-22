@@ -12,9 +12,10 @@ Gem::Specification.new do |s|
   s.description  = "#{s.summary}."
   s.license      = "MIT"
   s.metadata     = {
-    'bug_tracker_uri' => "#{s.homepage}/issues",
-    'changelog_uri'   => "#{s.homepage}/blob/main/CHANGELOG.md",
-    'source_code_uri' => s.homepage
+    'bug_tracker_uri'       => "#{s.homepage}/issues",
+    'changelog_uri'         => "#{s.homepage}/blob/main/CHANGELOG.md",
+    'rubygems_mfa_required' => 'true',
+    'source_code_uri'       => s.homepage
   }
 
   s.files        = Dir['lib/**/*', 'CHANGELOG.md', 'LICENSE', 'README.md']
