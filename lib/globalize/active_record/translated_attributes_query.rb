@@ -12,9 +12,13 @@ module Globalize
       end
     end
 
+    # A translated column's value selected under the column's name. Counting
+    # the relation counts the value itself, as an alias isn't valid there.
+    class TranslatedSelection < Arel::Nodes::As; end
+
     # A translated column's value selected only so the relation can be
     # ordered by it, which counting the relation leaves out.
-    class TranslatedOrderSelection < Arel::Nodes::As; end
+    class TranslatedOrderSelection < TranslatedSelection; end
 
     # Every column of the record, selected only because ordering by a
     # translated column selects that too. Counting the relation leaves it out.
@@ -28,6 +32,28 @@ module Globalize
       def initialize(name, expressions, type_caster)
         super(name, expressions)
         @type_caster = type_caster
+      end
+
+      # A function aliases itself in place, which would also alias it where
+      # it's reused, such as in the GROUP BY that a grouped calculation selects.
+      def as(aliaz)
+        Arel::Nodes::As.new(self, Arel::Nodes::SqlLiteral.new(aliaz))
+      end
+    end
+
+    # The value of a translated column that a record shows, with the name and
+    # type that Rails needs to build a condition on it as it would on a column.
+    class TranslatedCondition < Arel::Nodes::Grouping
+      attr_reader :name, :type_caster
+
+      def initialize(value, name, type_caster)
+        super(value)
+        @name = name
+        @type_caster = type_caster
+      end
+
+      def able_to_type_cast?
+        true
       end
     end
 
@@ -43,7 +69,19 @@ module Globalize
       end
 
       def having(opts, *rest)
-        if parsed = parse_translated_conditions(opts)
+        # Groups made from the translations each record shows are filtered on
+        # the same values, whichever of `group` and `having` comes first. Every
+        # record in a group shows the same one, so this filters the records:
+        # MySQL doesn't accept the value in HAVING.
+        if respond_to?(:translated_attribute_names) && opts.is_a?(Hash) && filters_groups_on_shown_translations? &&
+            (keys = opts.symbolize_keys.keys & translated_attribute_names).present?
+          relation = spawn
+          conditions = opts.symbolize_keys
+          keys.each do |key|
+            relation.where!(relation.send(:fallback_translation_predicate, key, conditions.delete(key)))
+          end
+          conditions.empty? ? relation : relation.having!(conditions)
+        elsif parsed = parse_translated_conditions(opts)
           join_translations.having(parsed, *rest)
         else
           super
@@ -70,7 +108,7 @@ module Globalize
 
       def group(*columns)
         if respond_to?(:translated_attribute_names) && translated_columns?(columns)
-          relation = join_translations
+          relation = spawn_with_translated_columns
           relation.group(*relation.send(:parse_translated_columns, columns))
         else
           super
@@ -79,8 +117,10 @@ module Globalize
 
       def select(*columns)
         if respond_to?(:translated_attribute_names) && translated_columns?(columns)
-          relation = join_translations
-          relation.select(*relation.send(:parse_translated_columns, columns))
+          relation = spawn_with_translated_columns
+          relation.select(*relation.send(:parse_translated_columns, columns) { |column, value|
+            value.is_a?(String) ? value : TranslatedSelection.new(value, Arel.sql(connection.quote_column_name(column)))
+          })
         else
           super
         end
@@ -96,13 +136,17 @@ module Globalize
 
       def calculate(*args)
         column_name = args[1]
-        if args[0].to_s == "count" && column_name.nil? && select_values.any?(TranslatedOrderSelection)
+        if args[0].to_s == "count" && column_name.nil? && select_values.any?(TranslatedSelection)
           relation = spawn
-          relation.select_values = select_values.grep_v(TranslatedOrderSelection).grep_v(TranslatedOrderStar)
+          selected = select_values.grep_v(TranslatedOrderSelection).grep_v(TranslatedOrderStar)
+          # COUNT only takes one expression, and each row is a record to count.
+          selected = [] if selected.many? && !distinct_value
+          relation.select_values = selected.map { |value| TranslatedSelection === value ? value.left : value }
           relation.calculate(*args)
         elsif respond_to?(:translated_attribute_names) && translated_column?(column_name)
-          args[1] = translated_column_name(column_name)
-          join_translations.calculate(*args)
+          relation = spawn_with_translated_columns
+          args[1] = relation.send(:parse_translated_columns, [column_name]).first
+          relation.calculate(*args)
         else
           super
         end
@@ -201,6 +245,19 @@ module Globalize
         where!(condition) unless where_clause.send(:predicates).include?(condition)
       end
 
+      def fallback_translation_predicate(column, value)
+        attribute = TranslatedCondition.new(fallback_translation_value(column), column.to_s, translation_class.type_for_attribute(column))
+        translation_class.predicate_builder.build(attribute, value)
+      end
+
+      def filters_groups_on_shown_translations?
+        fallback_translations_joined? || (Globalize.fallbacks.many? && !reads_joined_translations?)
+      end
+
+      def fallback_translations_joined?
+        Globalize.fallbacks.any? { |locale| fallback_translation_joined?(fallback_translation_alias(locale)) }
+      end
+
       def fallback_translation_joined?(table)
         joins_values.any? { |join| join.is_a?(Arel::Nodes::OuterJoin) && join.left == table }
       end
@@ -239,12 +296,14 @@ module Globalize
         directions.map { |column, direction| arel_translated_order_node(column, direction) }
       end
 
-      # Replace translated columns with what to read them from.
+      # Replace translated columns with what to read them from, which a block
+      # can wrap.
       def parse_translated_columns(columns)
         columns.flatten.map do |column|
           next column unless translated_column?(column)
 
-          reads_joined_translations? ? translated_column_name(column) : fallback_translation_value(column)
+          value = reads_joined_translations? ? translated_column_name(column) : fallback_translation_value(column)
+          block_given? ? yield(column, value) : value
         end
       end
 
