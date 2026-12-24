@@ -254,6 +254,15 @@ ActiveRecord::Schema.define do
     t.string     :name
   end
 
+  create_table :model_with_long_table_names, :force => true do |t|
+  end
+
+  create_table "long_table_name_translations".ljust(63, "_x"), :force => true do |t|
+    t.integer    :model_with_long_table_name_id
+    t.string     :locale
+    t.string     :name
+  end
+
   create_table :locales, :force => true do |t|
   end
 
