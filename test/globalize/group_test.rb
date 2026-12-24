@@ -116,6 +116,16 @@ class GroupTest < Minitest::Spec
       assert_equal 3, Product.where(id: [@first_product, @second_product, unnamed]).count
     end
 
+    it "builds records from a relation with filtered groups" do
+      ['first', ['first', 'secondo'], nil].each do |name|
+        groups = Product.group(:name).having(name:)
+
+        assert_nil groups.new.name
+        assert_nil groups.scoping { Product.new }.name
+        assert_empty groups.where_values_hash
+      end
+    end
+
     it "casts the values groups are filtered on to the column's type" do
       with_locale(:it) { Post.create!(title: 'titolo', published: true) }
 

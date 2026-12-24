@@ -258,7 +258,9 @@ module Globalize
 
       def fallback_translation_predicate(column, value)
         attribute = TranslatedCondition.new(fallback_translation_value(column), column.to_s, translation_class.type_for_attribute(column))
-        translation_class.predicate_builder.build(attribute, value)
+        # Rails reads the attributes of new records from the equalities in WHERE,
+        # which only works for columns. Grouping the condition hides it from that.
+        Arel::Nodes::Grouping.new(translation_class.predicate_builder.build(attribute, value))
       end
 
       def filters_groups_on_shown_translations?
