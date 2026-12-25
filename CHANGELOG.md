@@ -1,5 +1,9 @@
 # Globalize Changelog
 
+## Unreleased
+
+* Fix queries for `false` on a translated attribute, such as `Post.where(published: false)`, which searched for `NULL` instead [#866](https://github.com/globalize/globalize/pull/866) by [Vikash Agarwal](https://github.com/vikashagarwal)
+
 ## 7.2.0 (2026-12-21)
 
 * Don't allocate option hashes on every attribute read of a translated model [#861](https://github.com/globalize/globalize/pull/861) by [Filipe Goncalves](https://github.com/basex)

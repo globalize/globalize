@@ -94,7 +94,7 @@ module Globalize
       def parse_translated_conditions(opts)
         if opts.is_a?(Hash) && respond_to?(:translated_attribute_names) && (keys = opts.symbolize_keys.keys & translated_attribute_names).present?
           opts = opts.dup
-          keys.each { |key| opts[translated_column_name(key)] = opts.delete(key) || opts.delete(key.to_s) }
+          keys.each { |key| opts[translated_column_name(key)] = opts.delete(opts.key?(key) ? key : key.to_s) }
           opts
         end
       end
