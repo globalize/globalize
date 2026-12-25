@@ -1,5 +1,9 @@
 # Globalize Changelog
 
+## Unreleased
+
+* Fix queries for `false` on a translated attribute, such as `Post.where(published: false)`, which searched for `NULL` instead [#866](https://github.com/globalize/globalize/pull/866) by [Vikash Agarwal](https://github.com/vikashagarwal)
+
 ## 6.3.0 (2023-10-22)
 
 * Support ruby 3.2 rails 7.1 (#810)(https://github.com/globalize/globalize/pull/810) by [Shinichi Maeshima](https://github.com/willnet)

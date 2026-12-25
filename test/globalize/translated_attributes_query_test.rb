@@ -15,6 +15,13 @@ class TranslatedAttributesQueryTest < Minitest::Spec
       assert_equal [post], Post.group(:id, :title).send(method, 'title' => 'title 1').load
     end
 
+    it 'finds records with false as attribute value' do
+      Post.create(:title => 'title 1', :published => true)
+      post = Post.create(:title => 'title 2', :published => false)
+      Post.create(:title => 'title 3', :published => nil)
+      assert_equal [post], Post.group(:id, :published).send(method, :published => false).load
+    end
+
     it 'returns translations in this locale by default' do
       Globalize.with_locale(:ja) { Post.create(:title => 'タイトル') }
       assert Post.group(:id, :title).send(method, :title => 'タイトル').empty?
