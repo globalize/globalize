@@ -4,7 +4,7 @@ class MigrationTest < Minitest::Spec
   include Globalize::ActiveRecord::Exceptions
 
   before(:each) do
-    reset_schema(Migrated, TwoAttributesMigrated, MigratedBigint)
+    reset_schema(Migrated, TwoAttributesMigrated, MigratedBigint, MigratedWithDefaultScope, MigratedWithInheritedDefaultScope)
     if Globalize::Test::Database.long_table_name_support?
       reset_schema(MigratedWithMegaUltraSuperLongModelNameWithMoreThenSixtyCharacters)
     end
@@ -14,7 +14,7 @@ class MigrationTest < Minitest::Spec
   end
 
   after(:each) do
-    reset_schema(Migrated, TwoAttributesMigrated, MigratedBigint)
+    reset_schema(Migrated, TwoAttributesMigrated, MigratedBigint, MigratedWithDefaultScope, MigratedWithInheritedDefaultScope)
     if Globalize::Test::Database.long_table_name_support?
       reset_schema(MigratedWithMegaUltraSuperLongModelNameWithMoreThenSixtyCharacters)
     end
@@ -116,6 +116,28 @@ class MigrationTest < Minitest::Spec
 
         # Was it restored? (also tests .untranslated_attributes)
         assert_equal 'Untranslated', untranslated.untranslated_attributes['name']
+      end
+    end
+
+    [MigratedWithDefaultScope, MigratedWithInheritedDefaultScope].each do |model|
+      it "migrates records outside the default scope of #{model} in both directions" do
+        strategy = Globalize::Test::Database.mysql? ? :truncation : :transaction
+        Globalize::Test::Database.cleaning_strategy(strategy) do
+          # The model is translated, so write and read the source table directly.
+          connection = model.connection
+          connection.execute("INSERT INTO #{model.table_name} (name, deleted_at) VALUES ('Name', '2026-01-01 00:00:00')")
+          id = model.unscoped.maximum(:id)
+
+          model.create_translation_table!({ name: :string }, { migrate_data: true })
+          assert_equal 'Name', model.unscoped.find(id).name
+          model.unscoped.where(id: id).update_all(name: nil)
+
+          model.drop_translation_table! migrate_data: true
+          model.reset_column_information
+
+          source = connection.select_value("SELECT name FROM #{model.table_name} WHERE id = #{id}")
+          assert_equal 'Name', source
+        end
       end
     end
 
