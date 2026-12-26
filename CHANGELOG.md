@@ -4,6 +4,7 @@
 
 * Fix queries for `false` on a translated attribute, such as `Post.where(published: false)`, which searched for `NULL` instead [#866](https://github.com/globalize/globalize/pull/866) by [Vikash Agarwal](https://github.com/vikashagarwal)
 * Move the data of every record when `create_translation_table!` or `drop_translation_table!` is called with `migrate_data: true`, including those a `default_scope` leaves out [#867](https://github.com/globalize/globalize/pull/867) by [Vikash Agarwal](https://github.com/vikashagarwal)
+* Fix `drop_translation_table!` with `migrate_data: true` failing for models with more than one translated attribute or more than one record [#834](https://github.com/globalize/globalize/pull/834), [#854](https://github.com/globalize/globalize/pull/854) by [Jan Klimke](https://github.com/jklimke)
 
 ## 6.3.0 (2023-10-22)
 
