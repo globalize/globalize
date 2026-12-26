@@ -139,7 +139,7 @@ module Globalize
         end
 
         def move_data_to_translation_table
-          model.find_each do |record|
+          model.unscoped.find_each do |record|
             translation = record.translation_for(I18n.locale) || record.translations.build(:locale => I18n.locale)
             fields.each do |attribute_name, attribute_type|
               translation[attribute_name] = record.read_attribute(attribute_name, {:translated => false})
@@ -150,7 +150,7 @@ module Globalize
 
         def move_data_to_model_table
           # Find all of the translated attributes for all records in the model.
-          all_translated_attributes = model.all.collect{|m| m.attributes}
+          all_translated_attributes = model.unscoped.collect{|m| m.attributes}
           all_translated_attributes.each do |translated_record|
             # Create a hash containing the translated column names and their values.
             translated_attribute_names.inject(fields_to_update={}) do |f, name|
@@ -160,7 +160,7 @@ module Globalize
             end
 
             # Now, update the actual model's record with the hash.
-            model.where(model.primary_key.to_sym => translated_record[model.primary_key]).update_all(fields_to_update)
+            model.unscoped.where(model.primary_key.to_sym => translated_record[model.primary_key]).update_all(fields_to_update)
           end
         end
 
