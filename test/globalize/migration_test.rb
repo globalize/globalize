@@ -4,7 +4,7 @@ class MigrationTest < Minitest::Spec
   include Globalize::ActiveRecord::Exceptions
 
   before(:each) do
-    reset_schema(Migrated, TwoAttributesMigrated, TwoAttributesRolledBack, MigratedBigint, MigratedJson)
+    reset_schema(Migrated, TwoAttributesMigrated, TwoAttributesRolledBack, MigratedBigint, MigratedJson, MigratedWithDefaultScope, MigratedWithInheritedDefaultScope)
     if Globalize::Test::Database.long_table_name_support?
       reset_schema(MigratedWithMegaUltraSuperLongModelNameWithMoreThenSixtyCharacters)
     end
@@ -14,7 +14,7 @@ class MigrationTest < Minitest::Spec
   end
 
   after(:each) do
-    reset_schema(Migrated, TwoAttributesMigrated, TwoAttributesRolledBack, MigratedBigint, MigratedJson)
+    reset_schema(Migrated, TwoAttributesMigrated, TwoAttributesRolledBack, MigratedBigint, MigratedJson, MigratedWithDefaultScope, MigratedWithInheritedDefaultScope)
     if Globalize::Test::Database.long_table_name_support?
       reset_schema(MigratedWithMegaUltraSuperLongModelNameWithMoreThenSixtyCharacters)
     end
@@ -158,6 +158,27 @@ class MigrationTest < Minitest::Spec
 
         source = connection.select_value("SELECT settings FROM #{model.table_name} WHERE id = #{id}")
         assert_equal ["a", "b"], JSON.parse(source)
+      end
+    end
+
+    [MigratedWithDefaultScope, MigratedWithInheritedDefaultScope].each do |model|
+      it "migrates records outside the default scope of #{model} in both directions" do
+        strategy = Globalize::Test::Database.mysql? ? :truncation : :transaction
+        Globalize::Test::Database.cleaning_strategy(strategy) do
+          # The model is translated, so write and read the source table directly.
+          model.unscoped.insert_all!([{ name: 'Name', deleted_at: Time.now }])
+          id = model.unscoped.maximum(:id)
+
+          model.create_translation_table!({ name: :string }, { migrate_data: true })
+          assert_equal 'Name', model.unscoped.find(id).name
+          model.unscoped.where(id: id).update_all(name: nil)
+
+          model.drop_translation_table! migrate_data: true
+          model.reset_column_information
+
+          source = model.connection.select_value("SELECT name FROM #{model.table_name} WHERE id = #{id}")
+          assert_equal 'Name', source
+        end
       end
     end
 
