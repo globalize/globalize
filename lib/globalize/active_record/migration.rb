@@ -151,7 +151,7 @@ module Globalize
         end
 
         def move_data_to_model_table
-          target = untranslated_model
+          target = untranslated_model.unscoped
           # Find all of the translated attributes for all records in the model.
           all_translated_attributes = model.unscoped.collect{|m| m.attributes}
           all_translated_attributes.each do |translated_record|

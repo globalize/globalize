@@ -4,14 +4,14 @@ class MigrationTest < Minitest::Spec
   include Globalize::ActiveRecord::Exceptions
 
   before(:each) do
-    reset_schema(Migrated, TwoAttributesMigrated, TwoAttributesRolledBack, MigratedBigint, MigratedJson, MigratedWithDefaultScope)
+    reset_schema(Migrated, TwoAttributesMigrated, TwoAttributesRolledBack, MigratedBigint, MigratedJson, MigratedWithDefaultScope, MigratedWithInheritedDefaultScope)
     refute Migrated.translation_class.table_exists?
     refute Migrated.translation_class.index_exists_on?(:migrated_id)
     refute Migrated.translation_class.index_exists_on?(:locale)
   end
 
   after(:each) do
-    reset_schema(Migrated, TwoAttributesMigrated, TwoAttributesRolledBack, MigratedBigint, MigratedJson, MigratedWithDefaultScope)
+    reset_schema(Migrated, TwoAttributesMigrated, TwoAttributesRolledBack, MigratedBigint, MigratedJson, MigratedWithDefaultScope, MigratedWithInheritedDefaultScope)
   end
 
   describe 'create_translation_table!' do
@@ -145,24 +145,24 @@ class MigrationTest < Minitest::Spec
       end
     end
 
-    it 'migrates records outside the default scope in both directions' do
-      strategy = Globalize::Test::Database.mysql? ? :truncation : :transaction
-      Globalize::Test::Database.cleaning_strategy(strategy) do
-        model = MigratedWithDefaultScope
+    [MigratedWithDefaultScope, MigratedWithInheritedDefaultScope].each do |model|
+      it "migrates records outside the default scope of #{model} in both directions" do
+        strategy = Globalize::Test::Database.mysql? ? :truncation : :transaction
+        Globalize::Test::Database.cleaning_strategy(strategy) do
+          # The model is translated, so write and read the source table directly.
+          model.unscoped.insert_all!([{ name: 'Name', deleted_at: Time.now }])
+          id = model.unscoped.maximum(:id)
 
-        # The model is translated, so write and read the source table directly.
-        model.unscoped.insert_all!([{ name: 'Name', deleted_at: Time.now }])
-        id = model.unscoped.maximum(:id)
+          model.create_translation_table!({ name: :string }, { migrate_data: true })
+          assert_equal 'Name', model.unscoped.find(id).name
+          model.unscoped.where(id: id).update_all(name: nil)
 
-        model.create_translation_table!({ name: :string }, { migrate_data: true })
-        assert_equal 'Name', model.unscoped.find(id).name
-        model.unscoped.where(id: id).update_all(name: nil)
+          model.drop_translation_table! migrate_data: true
+          model.reset_column_information
 
-        model.drop_translation_table! migrate_data: true
-        model.reset_column_information
-
-        source = model.connection.select_value("SELECT name FROM #{model.table_name} WHERE id = #{id}")
-        assert_equal 'Name', source
+          source = model.connection.select_value("SELECT name FROM #{model.table_name} WHERE id = #{id}")
+          assert_equal 'Name', source
+        end
       end
     end
 
