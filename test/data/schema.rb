@@ -120,6 +120,16 @@ ActiveRecord::Schema.define do
     t.json :settings
   end
 
+  create_table :migrated_with_default_scopes, :force => true do |t|
+    t.string   :name
+    t.datetime :deleted_at
+  end
+
+  create_table :migrated_with_inherited_default_scopes, :force => true do |t|
+    t.string   :name
+    t.datetime :deleted_at
+  end
+
   create_table :two_attributes_migrateds, :force => true do |t|
     t.string :name
     t.string :untranslated

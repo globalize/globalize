@@ -140,7 +140,7 @@ module Globalize
 
         def move_data_to_translation_table
           source = untranslated_model
-          model.find_each do |record|
+          model.unscoped.find_each do |record|
             translation = record.translation_for(I18n.locale) || record.translations.build(:locale => I18n.locale)
             fields.each do |attribute_name, attribute_type|
               value = record.read_attribute_before_type_cast(attribute_name)
@@ -151,9 +151,9 @@ module Globalize
         end
 
         def move_data_to_model_table
-          target = untranslated_model
+          target = untranslated_model.unscoped
           # Find all of the translated attributes for all records in the model.
-          all_translated_attributes = model.all.collect{|m| m.attributes}
+          all_translated_attributes = model.unscoped.collect{|m| m.attributes}
           all_translated_attributes.each do |translated_record|
             fields_to_update = translated_attribute_names.to_h { |name| [name.to_sym, translated_record[name.to_s]] }
 
