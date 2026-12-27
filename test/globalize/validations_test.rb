@@ -3,6 +3,7 @@ require File.expand_path('../../test_helper', __FILE__)
 class ValidationsTest < Minitest::Spec
   after(:each) do
     Validatee.reset_callbacks(:validate)
+    ScopedValidatee.reset_callbacks(:validate)
   end
 
   # TODO
@@ -142,6 +143,27 @@ class ValidationsTest < Minitest::Spec
 
       assert !ScopedValidatee.new(:another_integer => 1).valid?
       assert ScopedValidatee.new(:another_integer => 0).valid?
+    end
+
+    it 'accepts :conditions option' do
+      skip 'Not supported on Rails 4.2' if ::ActiveRecord.version < Gem::Version.new('5.0')
+
+      ScopedValidatee.class_eval { validates_uniqueness_of :string, :conditions => -> { where(:scope_string => 'd') } }
+      ScopedValidatee.create!(:string => 'c', :scope_string => 'a')
+      assert ScopedValidatee.new(:string => 'c').valid?
+
+      ScopedValidatee.create!(:string => 'c', :scope_string => 'd')
+      assert !ScopedValidatee.new(:string => 'c').valid?
+    end
+
+    it 'accepts :conditions option based on the record' do
+      skip 'Active Record passes the record since 6.1' if ::ActiveRecord.version < Gem::Version.new('6.1')
+
+      ScopedValidatee.class_eval { validates_uniqueness_of :string, :conditions => ->(record) { where(:scope_string => record.scope_string) } }
+      ScopedValidatee.create!(:string => 'c', :scope_string => 'd')
+
+      assert !ScopedValidatee.new(:string => 'c', :scope_string => 'd').valid?
+      assert ScopedValidatee.new(:string => 'c', :scope_string => 'a').valid?
     end
   end
 
