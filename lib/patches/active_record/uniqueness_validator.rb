@@ -26,7 +26,16 @@ module Globalize
             scope_value = record.send(scope_item)
             relation = relation.where(scope_item => scope_value)
           end
-          relation = relation.merge(options[:conditions]) if options[:conditions]
+
+          if options[:conditions]
+            conditions = options[:conditions]
+
+            relation = if conditions.arity.zero?
+              relation.instance_exec(&conditions)
+            else
+              relation.instance_exec(record, &conditions)
+            end
+          end
 
           if relation.exists?
             error_options = options.except(:case_sensitive, :scope, :conditions)
