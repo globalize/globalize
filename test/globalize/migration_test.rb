@@ -191,6 +191,10 @@ class MigrationTest < Minitest::Spec
         Migrated.create_translation_table!({ name: :string }, { migrate_data: true })
 
         assert_migration_table(name: :string)
+
+        # DatabaseCleaner remembers the tables it first truncates, so this one
+        # must be gone before it runs or later truncations fail.
+        Migrated.drop_translation_table!
       end
     end
 
