@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'main'
+      - '*-stable'
   pull_request:
 jobs:
   test:
@@ -72,6 +73,9 @@ jobs:
     - uses: ruby/setup-ruby@v1
       with:
         ruby-version: ${{ matrix.ruby }}
+        # The RubyGems that comes with Ruby 2.5 can't install gems once psych 4
+        # or later is in the bundle.
+        rubygems: ${{ matrix.ruby == '2.5' && '3.3.27' || 'default' }}
         bundler-cache: true
     - run: bundle exec rake db:create db:migrate
     - run: bundle exec rake test

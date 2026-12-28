@@ -14,10 +14,15 @@ RAILS_VERSIONS.each do |version|
     gem 'activemodel', version
     gem 'activerecord', version
     
-    if version =~ /^4/
+    # Rails 4.2 calls BigDecimal.new, which bigdecimal 2 removed.
+    gem 'bigdecimal', '< 2' if version =~ /^4/
+
+    # Rails 6.0 to 7.0 rely on concurrent-ruby to load logger, which it no
+    # longer does from 1.3.5.
+    gem 'concurrent-ruby', '< 1.3.5' if version =~ /^(6|7\.0)/
+
+    if version =~ /^[45]/
       gem 'sqlite3', '~> 1.3.6', platforms: [:ruby, :rbx]
-    elsif version =~ /^5/
-      gem 'sqlite3', '~> 1.3', '>= 1.3.6', platforms: [:ruby, :rbx]
     else
       gem 'sqlite3', '~> 1.4', platforms: [:ruby, :rbx]
     end
