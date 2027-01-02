@@ -6,6 +6,7 @@
 * Fix queries for `false` on a translated attribute, such as `Post.where(published: false)`, which searched for `NULL` instead [#866](https://github.com/globalize/globalize/pull/866) by [Vikash Agarwal](https://github.com/vikashagarwal)
 * Move the data of every record when `create_translation_table!` or `drop_translation_table!` is called with `migrate_data: true`, including those a `default_scope` leaves out [#867](https://github.com/globalize/globalize/pull/867) by [Vikash Agarwal](https://github.com/vikashagarwal)
 * Fix `ArgumentError` when the `:conditions` of a uniqueness validation on a translated attribute take the record as an argument [#868](https://github.com/globalize/globalize/pull/868) by [Vikash Agarwal](https://github.com/vikashagarwal)
+* Fix `restore_attributes` and `restore_title!` erasing translated attributes, and `title_was` and `title_change` returning `nil` for their previous value [#870](https://github.com/globalize/globalize/pull/870) by [Vikash Agarwal](https://github.com/vikashagarwal)
 
 ## 8.0.0 (2026-12-21)
 

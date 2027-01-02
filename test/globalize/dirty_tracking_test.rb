@@ -143,6 +143,73 @@ class DirtyTrackingTest < Minitest::Spec
     end
   end
 
+  describe '#title_was and #title_change' do
+    it 'return the previous value of a changed attribute' do
+      post = Post.create(:title => 'title', :content => 'content')
+      post.title = 'changed title'
+
+      assert_equal 'title', post.title_was
+      assert_equal ['title', 'changed title'], post.title_change
+    end
+
+    it 'return the current value and no change of an unchanged attribute' do
+      post = Post.create(:title => 'title', :content => 'content')
+
+      assert_equal 'title', post.title_was
+      assert_nil post.title_change
+    end
+  end
+
+  describe '#restore_attributes' do
+    it 'restores translated attributes in each locale' do
+      post = Post.create(:title => 'title', :content => 'content')
+      with_locale(:de) { post.update(:title => 'Titel') }
+
+      post.title = 'changed title'
+      with_locale(:de) { post.title = 'anderer Titel' }
+      post.restore_attributes
+
+      assert_equal [], post.changed
+      assert_translated post, :en, [:title, :content], ['title', 'content']
+      assert_translated post, :de, :title, 'Titel'
+
+      post.save
+      assert_translated Post.find(post.id), :en, :title, 'title'
+    end
+
+    it 'tracks changes from scratch afterwards' do
+      post = Post.create(:title => 'title', :content => 'content')
+      post.title = 'changed title'
+      with_locale(:de) { post.title = 'Titel' }
+      post.restore_attributes
+
+      post.title = 'changed title'
+      assert_equal({ 'title' => ['title', 'changed title'] }, post.changes)
+
+      post.title = 'title'
+      assert_equal [], post.changed
+    end
+
+    it 'restores only the given attributes' do
+      post = Post.create(:title => 'title', :content => 'content')
+      post.title = 'changed title'
+      post.content = 'changed content'
+      post.restore_attributes(['title'])
+
+      assert_equal ['content'], post.changed
+      assert_translated post, :en, [:title, :content], ['title', 'changed content']
+    end
+
+    it 'does not store a translation in a locale without one' do
+      post = Post.create(:title => 'title', :content => 'content')
+      with_locale(:de) { post.title = 'Titel' }
+      post.restore_title!
+      post.save
+
+      assert_equal [:en], post.reload.translated_locales
+    end
+  end
+
   describe '#saved_changes' do
     it 'tracks saved changes in each locale' do
       post = Post.create!(:title => 'title', :content => 'content')
