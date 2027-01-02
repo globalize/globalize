@@ -94,6 +94,9 @@ You can also set translations with mass-assignment by specifying the locale:
 post.attributes = { title: "גלובאלייז2 שולט!", locale: :he }
 ```
 
+Validations run in the current locale and in every other locale that has unsaved values,
+so a value assigned for another locale is validated as it would be in that locale.
+
 In order to make this work, you'll need to add the appropriate translation tables.
 Globalize comes with a handy helper method to help you do this.
 It's called `create_translation_table!`. Here's an example:

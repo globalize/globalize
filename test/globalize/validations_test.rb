@@ -112,6 +112,9 @@ class ValidationsTest < Minitest::Spec
       Validatee.create!(:string => 'b')
       assert validatee.update(:string => 'a')
       assert !validatee.update(:string => 'b')
+      # The rejected value is still held for :en, and is validated with any other locale.
+      Globalize.with_locale(:de) { assert !validatee.update(:string => 'b') }
+      validatee.reload
       Globalize.with_locale(:de) { assert validatee.update(:string => 'b') }
     end
 
@@ -160,6 +163,80 @@ class ValidationsTest < Minitest::Spec
 
       assert !ScopedValidatee.new(:string => 'c', :scope_string => 'd').valid?
       assert ScopedValidatee.new(:string => 'c', :scope_string => 'a').valid?
+    end
+  end
+
+  describe 'values for another locale' do
+    it 'validates a value assigned with a locale' do
+      Validatee.class_eval { validates_format_of :string, with: /\A\d+\z/, allow_nil: true }
+      validatee = Validatee.new(string: 'a', locale: :de)
+      assert !validatee.valid?
+      assert_equal [:string], validatee.errors.map(&:attribute)
+      assert !validatee.save
+      assert Validatee.new(string: '1', locale: :de).save
+    end
+
+    it 'validates values assigned with the translations writer' do
+      Validatee.class_eval { validates_length_of :string, maximum: 2 }
+      assert !Validatee.new(string_translations: { en: 'a', de: 'aaa' }).valid?
+      assert Validatee.new(string_translations: { en: 'a', de: 'aa' }).valid?
+    end
+
+    it 'validates a value written with a locale' do
+      Validatee.class_eval { validates_length_of :string, maximum: 2 }
+      validatee = Validatee.new
+      validatee.write_attribute(:string, 'aaa', locale: :de)
+      assert !validatee.valid?
+    end
+
+    it 'validates when updating a record' do
+      Validatee.class_eval { validates_length_of :string, maximum: 2 }
+      validatee = Validatee.create!(string: 'a')
+      assert !validatee.update(string: 'aaa', locale: :de)
+      assert_nil Validatee.find(validatee.id).string(:de)
+      assert validatee.update(string: 'aa', locale: :de)
+    end
+
+    it 'validates uniqueness in the locale of the value' do
+      Validatee.class_eval { validates_uniqueness_of :string }
+      Globalize.with_locale(:de) { Validatee.create!(string: 'a') }
+      assert !Validatee.new(string: 'a', locale: :de).valid?
+      assert Validatee.new(string: 'a', locale: :fr).valid?
+    end
+
+    it 'still validates the current locale' do
+      Validatee.class_eval { validates_presence_of :string }
+      assert !Validatee.new(string: 'a', locale: :de).valid?
+      assert Validatee.new(string_translations: { en: 'a', de: 'a' }).valid?
+    end
+
+    it 'adds each error once' do
+      ScopedValidatee.class_eval do
+        validates_presence_of :integer
+        validates_presence_of :string
+      end
+      validatee = ScopedValidatee.new(string_translations: { de: '', fr: '' })
+      assert !validatee.valid?
+      assert_equal [:integer, :string], validatee.errors.map(&:attribute)
+      assert_equal 2, validatee.errors.full_messages.size
+    end
+
+    it 'uses the validation context' do
+      Validatee.class_eval { validates_length_of :string, maximum: 2, on: :publish }
+      validatee = Validatee.new(string: 'aaa', locale: :de)
+      assert validatee.valid?
+      assert !validatee.valid?(:publish)
+    end
+
+    it 'can be skipped with validate: false' do
+      Validatee.class_eval { validates_length_of :string, maximum: 2 }
+      assert Validatee.new(string: 'aaa', locale: :de).save(validate: false)
+    end
+
+    it 'restores the current locale' do
+      Validatee.class_eval { validates_length_of :string, maximum: 2 }
+      Validatee.new(string: 'aaa', locale: :de).valid?
+      assert_equal :en, Globalize.locale
     end
   end
 
