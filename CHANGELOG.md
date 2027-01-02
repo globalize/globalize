@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* **Breaking:** `set_translations` validates a persisted record before saving its translations, and returns `false` without saving any of them when the record is invalid or a translation can't be saved. It returns `true` otherwise. It saved each translation without validating the record before, and ignored a failed save by [Philip Arndt](https://github.com/parndt)
+* **Breaking:** `set_translations` validates a persisted record before saving its translations, and returns `false` without saving any of them when the record is invalid or a translation can't be saved. It returns `true` otherwise. It saved each translation without validating the record before, and ignored a failed save [#872](https://github.com/globalize/globalize/pull/872) by [Philip Arndt](https://github.com/parndt)
 * **Breaking:** validate translated attributes in every locale that has unsaved values, not only the current one. A record is now invalid when a value assigned for another locale, with `locale:`, `<attribute>_translations=` or `write_attribute(..., locale:)`, fails its validations; such values were saved unvalidated before by [Philip Arndt](https://github.com/parndt)
 * Only package `lib`, `CHANGELOG.md`, `LICENSE` and `README.md` in the gem, and add bug tracker, changelog and source code links to its metadata [#863](https://github.com/globalize/globalize/pull/863) by [Jonas S](https://github.com/rocket-turtle)
 * Fix queries for `false` on a translated attribute, such as `Post.where(published: false)`, which searched for `NULL` instead [#866](https://github.com/globalize/globalize/pull/866) by [Vikash Agarwal](https://github.com/vikashagarwal)
