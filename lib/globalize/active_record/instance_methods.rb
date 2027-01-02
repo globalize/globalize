@@ -195,6 +195,12 @@ module Globalize
         super.concat(globalize.changed).uniq
       end
 
+      def attribute_was(attr_name)
+        return super unless translated?(attr_name)
+
+        globalize.changed_attributes(::Globalize.locale).fetch(attr_name.to_s) { read_attribute(attr_name) }
+      end
+
       # need to access instance variable directly since changed_attributes is frozen
       def original_changed_attributes
         @changed_attributes
@@ -251,6 +257,16 @@ module Globalize
         result = without_fallbacks { yield }
         globalize.clear_dirty if result
         result
+      end
+
+    private
+
+      def attribute_change(attr_name)
+        translated?(attr_name) ? globalize.changes(::Globalize.locale)[attr_name.to_s] : super
+      end
+
+      def restore_attribute!(attr_name)
+        translated?(attr_name) ? globalize.restore(attr_name) : super
       end
     end
   end

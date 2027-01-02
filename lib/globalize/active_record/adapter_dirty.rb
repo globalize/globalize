@@ -45,6 +45,14 @@ module Globalize
         record.send(:clear_attribute_changes, [name])
       end
 
+      # Forgets the unsaved values of an attribute in every locale.
+      def restore name
+        name = name.to_s
+        stash.each_value { |attributes| attributes.delete name }
+        dirty.delete name
+        _reset_attribute name
+      end
+
       def reset
         clear_dirty
         super
