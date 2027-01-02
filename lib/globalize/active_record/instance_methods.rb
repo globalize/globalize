@@ -198,7 +198,7 @@ module Globalize
       def attribute_was(attr_name)
         return super unless translated?(attr_name)
 
-        changed_attributes.fetch(attr_name.to_s) { read_attribute(attr_name) }
+        globalize.changed_attributes(::Globalize.locale).fetch(attr_name.to_s) { read_attribute(attr_name) }
       end
 
       # need to access instance variable directly since changed_attributes is frozen
@@ -245,14 +245,6 @@ module Globalize
         self.fallbacks_for_empty_translations = before
       end
 
-      def attribute_change(attr_name)
-        translated?(attr_name) ? changes[attr_name.to_s] : super
-      end
-
-      def restore_attribute!(attr_name)
-        translated?(attr_name) ? globalize.restore(attr_name) : super
-      end
-
       # nil or value
       def read_translated_attribute(name, options)
         return nil if options.key?(:translated) && !options[:translated]
@@ -265,6 +257,16 @@ module Globalize
         result = without_fallbacks { yield }
         globalize.clear_dirty if result
         result
+      end
+
+    private
+
+      def attribute_change(attr_name)
+        translated?(attr_name) ? globalize.changes(::Globalize.locale)[attr_name.to_s] : super
+      end
+
+      def restore_attribute!(attr_name)
+        translated?(attr_name) ? globalize.restore(attr_name) : super
       end
     end
   end

@@ -158,6 +158,17 @@ class DirtyTrackingTest < Minitest::Spec
       assert_equal 'title', post.title_was
       assert_nil post.title_change
     end
+
+    it 'return the current value and no change in a locale without a change' do
+      post = Post.create(:title => 'title', :content => 'content')
+      with_locale(:de) { post.update(:title => 'Titel') }
+      post.title = 'changed title'
+
+      with_locale(:de) do
+        assert_equal 'Titel', post.title_was
+        assert_nil post.title_change
+      end
+    end
   end
 
   describe '#restore_attributes' do
