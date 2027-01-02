@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* **Breaking:** validate translated attributes in every locale that has unsaved values, not only the current one. A record is now invalid when a value assigned for another locale, with `locale:`, `<attribute>_translations=` or `write_attribute(..., locale:)`, fails its validations; such values were saved unvalidated before [#871](https://github.com/globalize/globalize/pull/871) by [Philip Arndt](https://github.com/parndt)
 * Only package `lib`, `CHANGELOG.md`, `LICENSE` and `README.md` in the gem, and add bug tracker, changelog and source code links to its metadata [#863](https://github.com/globalize/globalize/pull/863) by [Jonas S](https://github.com/rocket-turtle)
 * Fix queries for `false` on a translated attribute, such as `Post.where(published: false)`, which searched for `NULL` instead [#866](https://github.com/globalize/globalize/pull/866) by [Vikash Agarwal](https://github.com/vikashagarwal)
 * Move the data of every record when `create_translation_table!` or `drop_translation_table!` is called with `migrate_data: true`, including those a `default_scope` leaves out [#867](https://github.com/globalize/globalize/pull/867) by [Vikash Agarwal](https://github.com/vikashagarwal)

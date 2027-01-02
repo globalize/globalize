@@ -252,6 +252,28 @@ module Globalize
         globalize.clear_dirty if result
         result
       end
+
+    private
+
+      def run_validations!
+        super
+        validate_in_locales(globalize.stash.reject { |_locale, attributes| attributes.empty? }.keys)
+        errors.empty?
+      end
+
+      # Validators read translated attributes in the current locale, so values
+      # held for another locale are validated in that locale. An error whose
+      # message is already present, such as one on another attribute, isn't
+      # repeated.
+      def validate_in_locales(locales)
+        (locales.map(&:to_sym) - [Globalize.locale.to_sym]).each do |locale|
+          known = errors.map { |error| [error.attribute, error.message] }
+          Globalize.with_locale(locale) { _run_validate_callbacks }
+          errors.errors.reject!.with_index do |error, index|
+            index >= known.size && known.include?([error.attribute, error.message])
+          end
+        end
+      end
     end
   end
 end
