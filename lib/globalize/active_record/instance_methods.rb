@@ -83,8 +83,10 @@ module Globalize
         end
       end
 
+      # Returns whether the translations were set. Those of a persisted record
+      # are saved at once, and only if the record is valid with them.
       def set_translations(options)
-        options.keys.each do |locale|
+        changed = options.keys.map do |locale|
           translation = translation_for(locale) ||
                         translations.build(:locale => locale.to_s)
 
@@ -92,9 +94,12 @@ module Globalize
             translation.send :"#{key}=", value
             translation.globalized_model.send :"#{key}=", value
           end
-          translation.save if persisted?
+          translation
         end
         globalize.reset
+        return true unless persisted?
+
+        valid? && !!transaction { changed.all?(&:save) || raise(::ActiveRecord::Rollback) }
       end
 
       def reload(options = nil)
@@ -257,8 +262,18 @@ module Globalize
 
       def run_validations!
         super
-        validate_in_locales(globalize.stash.reject { |_locale, attributes| attributes.empty? }.keys)
+        validate_in_locales(locales_with_unsaved_values)
         errors.empty?
+      end
+
+      # Values are held in the stash until the record is saved, and in the
+      # translations themselves when they are set there.
+      def locales_with_unsaved_values
+        names = translated_attribute_names.map(&:to_s)
+        loaded = translation_caches.values | association(:translations).target
+        changed = loaded.select { |translation| translation.changed.intersect?(names) }
+
+        globalize.stash.reject { |_locale, attributes| attributes.empty? }.keys | changed.map(&:locale)
       end
 
       # Validators read translated attributes in the current locale, so values
